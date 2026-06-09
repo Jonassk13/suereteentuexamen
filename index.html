@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Fer ❤️</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: #050505;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        #ui-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            background: radial-gradient(circle, #2a0815 0%, #000000 100%);
+            transition: opacity 0.5s ease;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 15px rgba(255, 182, 193, 0.5);
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 800px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 30px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            background: rgba(255, 182, 193, 0.3);
+            box-shadow: 0 0 20px rgba(255, 182, 193, 0.4);
+            transform: scale(1.05);
+        }
+
+        #back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 30;
+        }
+
+        #popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(20, 5, 10, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid #ffb6c1;
+            z-index: 100;
+            text-align: center;
+            max-width: 90%;
+            width: 500px;
+            box-shadow: 0 0 40px rgba(255, 182, 193, 0.6);
+            animation: fadeIn 1s ease forwards;
+        }
+
+        #popup h2 {
+            color: #ffb6c1;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        #popup p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: #fce4ec;
+        }
+
+        canvas, #fireworks-container, #pi-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        #pi-container {
+            z-index: 5;
+            justify-content: center;
+            align-items: center;
+            display: none; 
+        }
+
+        .message-card {
+            background: rgba(15, 5, 10, 0.85);
+            border: 1px solid #ffb6c1;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 700px;
+            width: 90%;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            z-index: 10;
+            box-shadow: 0 0 30px rgba(255, 182, 193, 0.2);
+            color: #fce4ec;
+            line-height: 1.8;
+            font-size: 1.15rem;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 1s ease;
+        }
+
+        .message-card.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .message-card h3 {
+            color: #ffb6c1;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        .message-card p {
+            margin-bottom: 15px;
+        }
+
+        .highlight {
+            color: #ffb6c1;
+            font-weight: bold;
+        }
+
+        #fireworks-container {
+            cursor: pointer;
+            z-index: 5;
+            font-family: 'Courier New', Courier, monospace;
+            background-color: transparent;
+        }
+
+        #click-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(255, 182, 193, 0.8);
+            font-size: 1.5rem;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            z-index: 10;
+            display: none;
+        }
+
+        .active-canvas {
+            display: block !important;
+        }
+        .active-flex {
+            display: flex !important;
+        }
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -40%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+
+        .projectile {
+            position: absolute;
+            width: 4px;
+            height: 15px;
+            background-color: #fff;
+            border-radius: 5px;
+            pointer-events: none;
+            box-shadow: 0 0 10px #fff;
+        }
+
+        .particle {
+            position: absolute;
+            color: #fff;
+            font-size: 1.8rem;
+            font-weight: bold;
+            pointer-events: none;
+            text-shadow: 0 0 8px currentColor;
+            white-space: pre;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui-container">
+        <h1>¡Suerte en tu examen!</h1>
+        <div class="btn-container">
+            <button onclick="startFlowers()">Ver Gerberas 🌸</button>
+            <button onclick="startHeart()">Ver Corazón 💖</button>
+            <button onclick="startFireworks()">Fuegos Artificiales 🎆</button>
+            <button onclick="startPiMessage()">Lo que siento por ti explicado de otra manera ♾️</button>
+        </div>
+    </div>
+
+    <div id="popup">
+        <h2>Para Fer ❤️</h2>
+        <p>Creo que con esto tambien hago constancia de que realmente me gustas, porque sin importar que haga siempre hago estas cosas pensando en ti y hoy no fue la excepción, literalmente estuviste todo el dia en mi cabeza, hasta haciendo esto sigo pensando en ti.</p>
+        <p>¡Mucho éxito en tu examen de fisioterapia, tú puedes con esto y más!</p>
+        <button onclick="closePopup()">Cerrar</button>
+
+    </div>
+
+    <button id="back-btn" onclick="goBack()">Volver al Inicio</button>
+
+    <canvas id="flowersCanvas"></canvas>
+    <canvas id="heartCanvas"></canvas>
+    
+    <div id="fireworks-container">
+        <div id="click-hint">¡Haz clic por todas partes!</div>
+    </div>
+
+    <div id="pi-container">
+        <canvas id="piCanvas"></canvas>
+        <div class="message-card" id="pi-card">
+            <h3>Nuestra Probabilidad Exacta</h3>
+            <p>El número <span class="highlight">Pi (3.14159...)</span> es fascinante. En la infinidad de sus decimales que jamás se repiten, matemáticamente existe cualquier secuencia numérica que puedas imaginar: tu fecha de nacimiento, el día exacto en que cruzamos miradas, o cuántos segundos he pensado en ti. Todo está ahí escondido en la infinidad.</p>
+            <p>Pero entre infinitas probabilidades y combinaciones posibles del universo, yo tuve la increíble suerte de coincidir en la misma línea temporal que tú.</p>
+            <p>Así como en la <span class="highlight">fisioterapia</span> cada músculo, tendón y articulación debe trabajar en perfecta sinergia para mantener la estabilidad del cuerpo humano, tú eres ese eje biomecánico que le da equilibrio a mi vida.</p>
+            <p>Eres la fuerza que me rehabilita en los días pesados, la amplitud de movimiento que me impulsa a ser mejor, y el único punto de apoyo que mi corazón necesita para no caer jamás.</p>
+        </div>
+    </div>
+
+    <script>
+        const uiContainer = document.getElementById('ui-container');
+        const backBtn = document.getElementById('back-btn');
+        const flowersCanvas = document.getElementById('flowersCanvas');
+        const heartCanvas = document.getElementById('heartCanvas');
+        const fireworksContainer = document.getElementById('fireworks-container');
+        const piContainer = document.getElementById('pi-container');
+        const piCanvas = document.getElementById('piCanvas');
+        const piCard = document.getElementById('pi-card');
+        const popup = document.getElementById('popup');
+        
+        let animationFrameId;
+        let piIntervalId; 
+
+        let viewedFlowers = false;
+        let viewedHeart = false;
+        let viewedFireworks = false;
+        let viewedPi = false;
+        let popupShown = false;
+
+        function goBack() {
+            cancelAnimationFrame(animationFrameId);
+            clearInterval(piIntervalId); 
+            
+            uiContainer.style.display = 'flex';
+            setTimeout(() => { uiContainer.classList.remove('hidden'); }, 10);
+            
+            backBtn.style.display = 'none';
+            flowersCanvas.classList.remove('active-canvas');
+            heartCanvas.classList.remove('active-canvas');
+            fireworksContainer.classList.remove('active-canvas');
+            
+            piContainer.classList.remove('active-flex');
+            piCanvas.classList.remove('active-canvas'); 
+            piCard.classList.remove('show');
+            
+            const hintHtml = '<div id="click-hint" style="display: none;">¡Haz clic por todas partes!</div>';
+            fireworksContainer.innerHTML = hintHtml;
+
+            if (viewedFlowers && viewedHeart && viewedFireworks && viewedPi && !popupShown) {
+                setTimeout(() => {
+                    popup.style.display = 'block';
+                    popupShown = true;
+                }, 500);
+            }
+        }
+
+        function closePopup() {
+            popup.style.display = 'none';
+        }
+
+        function hideMenu() {
+            uiContainer.classList.add('hidden');
+            setTimeout(() => { uiContainer.style.display = 'none'; }, 500);
+            backBtn.style.display = 'block';
+        }
+
+        function startFlowers() {
+            viewedFlowers = true;
+            hideMenu();
+            flowersCanvas.classList.add('active-canvas');
+            
+            const ctx = flowersCanvas.getContext('2d');
+            flowersCanvas.width = window.innerWidth;
+            flowersCanvas.height = window.innerHeight;
+
+            const pastelColors = ['#FFB5E8', '#FF9CEE', '#F6A6FF', '#B28DFF', '#C5A3FF', '#FFFFD1', '#FFC9DE', '#FFDFBA', '#FFC3A0'];
+            const flowers = [];
+
+            class Gerbera {
+                constructor(x, y, radius, color) {
+                    this.x = x;
+                    this.y = y;
+                    this.radius = radius;
+                    this.color = color;
+                    this.petals = 60; 
+                    this.growth = 0;
+                    this.maxHeight = window.innerHeight - this.y;
+                }
+                draw() {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.quadraticCurveTo(15, this.maxHeight / 2, 5, this.maxHeight);
+                    ctx.strokeStyle = '#2d5a27';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+
+                    for (let i = 0; i < this.petals; i++) {
+                        const angle = (i * (Math.PI * 2)) / this.petals;
+                        ctx.rotate(angle);
+                        ctx.beginPath();
+                        ctx.ellipse(0, this.growth, 3, this.growth * 0.8, 0, 0, Math.PI * 2);
+                        ctx.fillStyle = this.color;
+                        ctx.fill();
+                        ctx.shadowBlur = 5;
+                        ctx.shadowColor = this.color;
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.growth * 0.3, 0, Math.PI * 2);
+                    ctx.fillStyle = '#4a3320'; ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.growth * 0.2, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ccaa44'; ctx.fill();
+                    ctx.restore();
+
+                    if (this.growth < this.radius) { this.growth += 1.5; }
+                }
+            }
+
+            for(let i=0; i<45; i++) {
+                let x = Math.random() * window.innerWidth;
+                let y = window.innerHeight - (Math.random() * 350 + 100); 
+                let radius = Math.random() * 20 + 25; 
+                let color = pastelColors[Math.floor(Math.random() * pastelColors.length)];
+                flowers.push(new Gerbera(x, y, radius, color));
+            }
+
+            flowers.sort((a, b) => a.y - b.y);
+
+            function animateFlowers() {
+                ctx.fillStyle = 'rgba(5, 5, 5, 0.2)';
+                ctx.fillRect(0, 0, flowersCanvas.width, flowersCanvas.height);
+                flowers.forEach(flower => flower.draw());
+                animationFrameId = requestAnimationFrame(animateFlowers);
+            }
+            animateFlowers();
+        }
+
+        function startHeart() {
+            viewedHeart = true;
+            hideMenu();
+            heartCanvas.classList.add('active-canvas');
+
+            const ctx = heartCanvas.getContext('2d');
+            heartCanvas.width = window.innerWidth;
+            heartCanvas.height = window.innerHeight;
+
+            const particles = [];
+            const centerX = heartCanvas.width / 2;
+            const centerY = heartCanvas.height / 2;
+            let heartRotationAngle = 0; 
+
+            function getHeartPoint(t, scale = 15) {
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                return { x: x * scale, y: y * scale };
+            }
+
+            const heartColors = ['#ff0000', '#ff3333', '#dc143c', '#ffb5e8', '#ff9cee', '#ffc9de', '#ff6b81'];
+
+            class Particle {
+                constructor() {
+                    this.t = Math.random() * Math.PI * 2;
+                    this.pos = getHeartPoint(this.t);
+                    this.x = centerX + this.pos.x + (Math.random() - 0.5) * 20;
+                    this.y = centerY + this.pos.y + (Math.random() - 0.5) * 20;
+                    this.size = Math.random() * 2.5 + 0.5;
+                    this.speedT = Math.random() * 0.02 + 0.005;
+                    this.color = heartColors[Math.floor(Math.random() * heartColors.length)];
+                }
+                update() {
+                    this.t += this.speedT;
+                    const targetPos = getHeartPoint(this.t);
+                    const targetX = centerX + targetPos.x;
+                    const targetY = centerY + targetPos.y;
+
+                    this.x += (targetX - this.x) * 0.05;
+                    this.y += (targetY - this.y) * 0.05;
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = this.color;
+                    ctx.fill();
+                }
+            }
+
+            for (let i = 0; i < 400; i++) { particles.push(new Particle()); }
+
+            function animateHeart() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+                ctx.fillRect(0, 0, heartCanvas.width, heartCanvas.height);
+                
+                particles.forEach(p => { p.update(); p.draw(); });
+                
+                heartRotationAngle += 0.02; 
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(heartRotationAngle);
+                
+                ctx.beginPath();
+                for (let t = 0; t <= Math.PI * 2; t += 0.1) {
+                    const point = getHeartPoint(t, 2.5); 
+                    if (t === 0) ctx.moveTo(point.x, point.y);
+                    else ctx.lineTo(point.x, point.y);
+                }
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(255, 107, 129, 0.8)'; 
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = '#ff0000';
+                ctx.fill();
+                ctx.restore();
+
+                animationFrameId = requestAnimationFrame(animateHeart);
+            }
+            animateHeart();
+        }
+
+        const frases = [
+            "I LOVE YOU",                 // Inglés
+            "TE AMO",                     // Español
+            "JE T'AIME",                  // Francés
+            "TI AMO",                     // Italiano
+            "ICH LIEBE DICH",             // Alemán
+            "EU TE AMO",                  // Portugués
+            "AI SHITERU",                 // Japonés
+            "SARANGHAE",                  // Coreano
+            "YA TEBYA LYUBLYU",           // Ruso
+            "TE AMO FER",                 // Mensaje personalizado
+            "IK HOU VAN JOU",             // Holandés
+            "JAG ÄLSKAR DIG",             // Sueco
+            "JEG ELSKER DEG",             // Noruego
+            "JEG ELSKER DIG",             // Danés
+            "MINÄ RAKASTAN SINUA",        // Finlandés
+            "ÉG ELSKA ÞIG",               // Islandés
+            "KOCHAM CIĘ",                 // Polaco
+            "MILUJI TĚ",                  // Checo
+            "ĽÚBIM ŤA",                   // Eslovaco
+            "SZERETLEK",                  // Húngaro
+            "TE IUBESC",                  // Rumano
+            "OBICHAM TE",                 // Búlgaro
+            "S'AGAPO",                    // Griego
+            "SENI SEVIYORUM",             // Turco
+            "ANA UHIBBUKA",               // Árabe
+            "ANI OHEV OTAKH",             // Hebreo
+            "MAIN TUMSE PYAAR KARTA HOON",// Hindi
+            "AMI TOMAKE BHALOBASHI",      // Bengalí
+            "MAIN TAINU PYAAR KARDA HAAN",// Punjabí
+            "HU TANE PREM KARU CHU",      // Guyaratí
+            "MEIN TUMSE PYAR KARTA HOON", // Urdú
+            "DOOSET DARAM",               // Persa (Farsi)
+            "NAKUPENDA",                  // Suajili
+            "EWDISHALEHU",                // Amárico
+            "MO NIFE RE",                 // Yoruba
+            "AHURU M GI N'ANYA",          // Igbo
+            "NGIYAKUTHANDA",              // Zulú
+            "EK IS LIEF VIR JOU",         // Afrikáans
+            "CHAN RAK KHUN",              // Tailandés
+            "ANH YÊU EM",                 // Vietnamita
+            "AKU CINTA KAMU",             // Indonesio
+            "SAYA CINTA PADAMU",          // Malayo
+            "MAHAL KITA",                 // Tagalo
+            "GIGUGMA TIKA",               // Cebuano
+            "ALOHA AU IA 'OE",            // Hawaiano
+            "KEI TE AROHA AU KI A KOE",   // Maorí
+            "OU TE ALOFA IA TE OE",       // Samoano
+            "AU DOMONI IKO",              // Fiyiano
+            "RWY'N DY GARU DI",           // Galés
+            "THA GAOL AGAM ORT",          // Gaélico Escocés
+            "TÁ GRÁ AGAM DUIT",           // Irlandés
+            "KAROUT A RAN AC'HANOUT",     // Bretón
+            "MAITE ZAITUT",               // Euskera
+            "T'ESTIMO",                   // Catalán
+            "QUÉROTE",                    // Gallego
+            "MI AMAS VIN",                // Esperanto
+            "AŠ TAVE MYLIU",              // Lituano
+            "ES TEVI MĪLU",               // Letón
+            "MA ARMASTAN SIND",           // Estonio
+            "YA TEBE KOKHAYU",            // Ucraniano
+            "YA TSYABE KAKHAYU",          // Bielorruso
+            "VOLIM TE",                   // Serbio
+            "VOLIM TE",                   // Croata
+            "VOLIM TE",                   // Bosnio
+            "TE SAKAM",                   // Macedonio
+            "TË DUA",                     // Albanés
+            "YES KEZ SIRUM YEM",          // Armenio
+            "ME SHEN MIKVARKHAR",         // Georgiano
+            "MƏN SƏNİ SEVİRƏM",           // Azerbaiyano
+            "MEN SENI JAQSY KÖREMIN",     // Kazajo
+            "MEN SENI SEVAMAN",           // Uzbeko
+            "MEN SENI SÖÝÝÄRIN",          // Turcomano
+            "MEN SENI SÜYÖM",             // Kirguís
+            "MAN TURA DUST MEDORAM",      // Tayiko
+            "BI CHAMD KHAIRTAI",          // Mongol
+            "NGA CHÖ LA GAKPO YÖ",        // Tibetano
+            "MA TIMILAI MAYA GARCHHU",    // Nepalí
+            "MAMA OYATA ADAREI",          // Cingalés
+            "NAAN UNNAI KADHALIKKIREN",   // Tamil
+            "NENU NINNU PREMISTHUNNANU",  // Telugu
+            "NAANU NINNANNU PREETHISUTHENE", // Canarés
+            "NJAN NINTE SNEHIKKUNNU",     // Malayalam
+            "MI TUZHYAVAR PREM KARTO",    // Maratí
+            "WAAN KU JECLAHAY",           // Somalí
+            "TIKO IANAO",                 // Malgache
+            "KEA U RATA",                 // Sesotho
+            "NDINOKUDA",                  // Shona
+            "INA SON KI",                 // Hausa
+            "KNHOM SRALANH NAK",          // Jemer (Camboyano)
+            "KHOI HAK CHAO",              // Laosiano
+            "CHIT PA DE",                 // Birmano
+            "KUV HEEV KOJ",               // Hmong
+            "NDIMAKUKONDA",               // Chichewa
+            "NDAGUKUNDA",                 // Kinyarwanda
+            "NDIYAKUTHANDA",              // Xhosa
+            "ABI BOGOH KA ANJEUN",        // Sudanés
+            "AKU TRESNO KOWE",            // Javanés
+            "INĦOBBOK",                   // Maltés
+            "IKH HOB DIKH LIB",           // Yidis
+            "TE DILIGO"                   // Latín
+        ];
+
+        let indiceFrase = 0; 
+
+        const colores = ['#ff5252', '#ff4081', '#e040fb', '#7c4dff', '#536dfe', '#40c4ff', '#18ffff', '#69f0ae', '#ffd740', '#ffab40'];
+
+        function startFireworks() {
+            viewedFireworks = true;
+            hideMenu();
+            fireworksContainer.classList.add('active-canvas');
+
+            const hint = document.getElementById('click-hint');
+            if(hint) {
+                hint.style.display = 'block';
+                setTimeout(() => { hint.style.opacity = '1'; }, 100);
+            }
+
+            setTimeout(() => { crearFuegoArtificial(window.innerWidth / 2, window.innerHeight / 3); }, 800);
+        }
+
+        fireworksContainer.addEventListener('click', (e) => {
+            const hint = document.getElementById('click-hint');
+            if (hint && hint.style.opacity !== '0') { hint.style.opacity = '0'; }
+            crearFuegoArtificial(e.clientX, e.clientY);
+        });
+
+        function crearFuegoArtificial(x, y) {
+            const proyectil = document.createElement('div');
+            proyectil.classList.add('projectile');
+            fireworksContainer.appendChild(proyectil);
+
+            proyectil.style.left = `${x}px`;
+            proyectil.style.top = `${window.innerHeight}px`;
+
+            anime({
+                targets: proyectil,
+                translateY: y - window.innerHeight, 
+                duration: 1500, 
+                easing: 'easeOutQuad',
+                complete: () => {
+                    proyectil.remove();
+                    crearExplosion(x, y);
+                }
+            });
+        }
+
+        function crearExplosion(x, y) {
+            const fraseActual = frases[indiceFrase];
+            const letras = fraseActual.split('');
+            indiceFrase = Math.floor(Math.random() * frases.length);
+
+            letras.forEach((letra) => {
+                if (letra === " ") return; 
+                const particula = document.createElement('div');
+                particula.classList.add('particle');
+                particula.innerText = letra;
+                particula.style.left = `${x}px`;
+                particula.style.top = `${y}px`;
+                particula.style.color = colores[Math.floor(Math.random() * colores.length)];
+                fireworksContainer.appendChild(particula);
+
+                const anguloAleatorio = Math.random() * Math.PI * 2;
+                const radioAleatorio = Math.random() * 150 + 50; 
+
+               anime({
+                    targets: particula,
+                    translateX: Math.cos(anguloAleatorio) * radioAleatorio,
+                    translateY: (Math.sin(anguloAleatorio) * radioAleatorio) + 50, 
+                    opacity: [1, 0], 
+                    duration: 3000 + Math.random() * 2000, 
+                    easing: 'easeOutQuart', 
+                    complete: () => particula.remove() 
+                });
+            });
+        }
+
+        function startPiMessage() {
+            viewedPi = true;
+            hideMenu();
+            piContainer.classList.add('active-flex');
+            
+            piCanvas.classList.add('active-canvas'); 
+            
+            setTimeout(() => {
+                piCard.classList.add('show');
+            }, 500);
+
+            const ctx = piCanvas.getContext('2d');
+            piCanvas.width = window.innerWidth;
+            piCanvas.height = window.innerHeight;
+
+            const digits = "31415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679";
+            const fontSize = 16;
+            const columns = piCanvas.width / fontSize;
+            const drops = [];
+            for(let x = 0; x < columns; x++) drops[x] = 1;
+
+            function drawPiMatrix() {
+                ctx.fillStyle = 'rgba(5, 5, 5, 0.15)'; 
+                ctx.fillRect(0, 0, piCanvas.width, piCanvas.height);
+                
+                ctx.fillStyle = '#ffb6c1'; 
+                ctx.font = fontSize + 'px monospace';
+                
+                for(let i = 0; i < drops.length; i++) {
+                    const text = digits.charAt(Math.floor(Math.random() * digits.length));
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    
+                    if(drops[i] * fontSize > piCanvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+            
+            piIntervalId = setInterval(drawPiMatrix, 40); 
+        }
+
+        window.addEventListener('resize', () => {
+            flowersCanvas.width = window.innerWidth;
+            flowersCanvas.height = window.innerHeight;
+            heartCanvas.width = window.innerWidth;
+            heartCanvas.height = window.innerHeight;
+            if(piContainer.classList.contains('active-flex')) {
+                piCanvas.width = window.innerWidth;
+                piCanvas.height = window.innerHeight;
+            }
+        });
+    </script>
+</body>
+</html>
